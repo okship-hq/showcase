@@ -1,0 +1,10 @@
+# ShipPulse AI
+
+> ShipPulse AI is a modern web application scaffolded and verified with okship.
+
+## Key Pages
+- [Home](https://okship-showcase.vercel.app/)
+- [Privacy Policy](https://okship-showcase.vercel.app/privacy)
+- [Terms of Service](https://okship-showcase.vercel.app/terms)
+- [Refund Policy](https://okship-showcase.vercel.app/refund)
+- [Health Check](https://okship-showcase.vercel.app/api/health)
