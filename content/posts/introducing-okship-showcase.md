@@ -19,4 +19,4 @@ With **ShipPulse AI**, authentication, database persistence, payment webhooks, a
 
 ## What is next
 
-Open your workspace, configure your production environment variables, and ship to users today.
+Open your workspace to start generating with AI credits, explore plans on the pricing page, or subscribe via RSS for product updates.

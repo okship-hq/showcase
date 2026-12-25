@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 export type BillingProvider = 'stripe' | 'lemonsqueezy' | 'paddle' | 'creem';
 
-export const ACTIVE_BILLING_PROVIDER: BillingProvider = 'lemonsqueezy';
+export const ACTIVE_BILLING_PROVIDER: BillingProvider = 'stripe';
 
 export interface CheckoutInput {
   priceId?: string;

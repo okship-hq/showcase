@@ -14,18 +14,28 @@ function resolveBaseUrl(): string {
   return 'http://localhost:3000';
 }
 
-function resolveTrustedOrigins(baseURL: string): string[] {
-  const candidates = [
-    baseURL,
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
-    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
-    ...(process.env.TRUSTED_ORIGINS ?? '').split(',')
-  ]
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return Array.from(new Set(candidates));
+function resolveTrustedOrigins(baseURL: string): (request?: Request) => string[] {
+  const staticOrigins = Array.from(
+    new Set(
+      [
+        baseURL,
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+        process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '',
+        ...(process.env.TRUSTED_ORIGINS ?? '').split(',')
+      ]
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
+  return (request?: Request) => {
+    const reqOrigin = request?.headers.get('origin')?.trim() ?? '';
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(reqOrigin)) {
+      return [...staticOrigins, reqOrigin];
+    }
+    return staticOrigins;
+  };
 }
 
 export function createAuth() {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { streamAiCompletion } from '@/lib/ai';
 import { getAuth } from '@/lib/auth';
-import { deductCredits } from '@/lib/credits';
+import { deductCredits, grantCredits } from '@/lib/credits';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
       }
     });
   } catch (err) {
+    await grantCredits(userId, 1, 'ai.generate.refund').catch(() => {});
     return NextResponse.json({ error: (err as Error).message }, { status: 502 });
   }
 }

@@ -11,6 +11,8 @@ export async function GET(req: NextRequest) {
   if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const userId = session.user.id;
   const customerEmail = session.user.email;
+  const gUsers = globalThis as unknown as { __okshipDevUsersByEmail?: Map<string, string> };
+  (gUsers.__okshipDevUsersByEmail ??= new Map()).set(customerEmail.toLowerCase(), userId);
   const { balance, persisted } = await getCreditBalance(userId);
   const transactions = await listCreditTransactions(userId, 15);
   return NextResponse.json({ balance, persisted, transactions });
@@ -21,6 +23,8 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const userId = session.user.id;
   const customerEmail = session.user.email;
+  const gUsers = globalThis as unknown as { __okshipDevUsersByEmail?: Map<string, string> };
+  (gUsers.__okshipDevUsersByEmail ??= new Map()).set(customerEmail.toLowerCase(), userId);
   try {
     const result = await createCheckoutUrl({
       userId,

@@ -37,7 +37,7 @@ export default function HomePage() {
       <main className="relative">
         <section className="mx-auto max-w-4xl px-6 pb-4 pt-16 text-center sm:pt-24">
           <div className="mb-5 flex justify-center">
-            <span className="rounded-full bg-[#10b981]/15 px-2.5 py-0.5 text-xs font-medium text-[#6ee7b7]">Theme: obsidian · AI-Discoverable SaaS</span>
+            <span className="rounded-full bg-[#10b981]/15 px-2.5 py-0.5 text-xs font-medium text-[#6ee7b7]">AI-Ready SaaS · Powered by Next.js 16</span>
           </div>
           <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-6xl">ShipPulse AI</h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#98a1b0] sm:text-lg">

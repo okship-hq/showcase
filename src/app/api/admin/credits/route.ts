@@ -24,9 +24,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Provide a valid email and positive amount.' }, { status: 400 });
   }
   if (!isDbConfigured()) {
-    const targetId = (body.userId ?? email).trim();
+    const gUsers = globalThis as unknown as { __okshipDevUsersByEmail?: Map<string, string> };
+    const mappedId = gUsers.__okshipDevUsersByEmail?.get(email);
+    const selfId = session.user.email.toLowerCase() === email ? session.user.id : undefined;
+    const targetId = (body.userId ?? mappedId ?? selfId ?? email).trim();
     const res = await grantCredits(targetId, amount, reason);
-    return NextResponse.json({ ok: true, persisted: false, email, balance: res.balance });
+    return NextResponse.json({ ok: true, persisted: false, email, userId: targetId, balance: res.balance });
   }
   const found = await getDb().select({ id: user.id }).from(user).where(eq(user.email, email)).limit(1);
   if (!found[0]) {

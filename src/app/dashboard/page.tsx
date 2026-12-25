@@ -10,7 +10,18 @@ export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
   const session = await getAuth().api.getSession({ headers: await headers() });
-  if (!session) redirect('/login');
+  if (!session) redirect('/login?next=/dashboard');
+
+  const gUsers = globalThis as unknown as { __okshipDevUsersByEmail?: Map<string, string> };
+  (gUsers.__okshipDevUsersByEmail ??= new Map()).set(session.user.email.toLowerCase(), session.user.id);
+
+  const adminList = (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const showDevChecklist =
+    process.env.NODE_ENV !== 'production' ||
+    adminList.includes(session.user.email.toLowerCase());
 
   const checklist = [
     {
@@ -68,12 +79,14 @@ export default async function DashboardPage() {
           <div className="mt-1 truncate font-mono text-[11px] text-[#6ee7b7]">{session.user.email}</div>
         </div>
         <div className="rounded-2xl border border-[#232832] bg-[#111419] p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#667085]">Launch Readiness</div>
-          <div className="mt-1 font-mono text-lg font-semibold text-white">{readyCount} / {checklist.length} ready</div>
+          <div className="text-[11px] uppercase tracking-wider text-[#667085]">Workspace Status</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-white">
+            {showDevChecklist ? `${readyCount} / ${checklist.length} configured` : 'Live & Ready'}
+          </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#232832]">
             <div
               className="h-full rounded-full bg-[#10b981]"
-              style={{ width: `${Math.round((readyCount / checklist.length) * 100)}%` }}
+              style={{ width: showDevChecklist ? `${Math.round((readyCount / checklist.length) * 100)}%` : '100%' }}
             />
           </div>
         </div>
@@ -96,32 +109,34 @@ export default async function DashboardPage() {
       <DashboardBillingBar />
       <DashboardWorkspaceExtras />
 
-      <section className="mt-6 rounded-2xl border border-[#232832] bg-[#111419] p-5">
-        <h2 className="text-sm font-semibold text-white">Production Readiness Checklist</h2>
-        <p className="mt-1 text-xs text-[#667085]">Shows env var presence only (values are never exposed).</p>
-        <div className="mt-4 space-y-2.5">
-          {checklist.map((item) => (
-            <div key={item.label} className="flex items-center justify-between rounded-xl border border-[#232832] bg-[#0b0d10] px-4 py-3">
-              <div>
-                <div className="text-sm font-medium text-white">
-                  <span className={item.ready ? 'mr-2 text-[#10b981]' : 'mr-2 text-[#f59e0b]'}>
-                    {item.ready ? '✓' : '●'}
-                  </span>
-                  {item.label}
+      {showDevChecklist && (
+        <section className="mt-6 rounded-2xl border border-[#232832] bg-[#111419] p-5">
+          <h2 className="text-sm font-semibold text-white">Production Readiness Checklist (Admin &amp; Dev)</h2>
+          <p className="mt-1 text-xs text-[#667085]">Shows env var presence only (values are never exposed).</p>
+          <div className="mt-4 space-y-2.5">
+            {checklist.map((item) => (
+              <div key={item.label} className="flex items-center justify-between rounded-xl border border-[#232832] bg-[#0b0d10] px-4 py-3">
+                <div>
+                  <div className="text-sm font-medium text-white">
+                    <span className={item.ready ? 'mr-2 text-[#10b981]' : 'mr-2 text-[#f59e0b]'}>
+                      {item.ready ? '✓' : '●'}
+                    </span>
+                    {item.label}
+                  </div>
+                  {!item.ready && <div className="mt-0.5 pl-5 text-xs text-[#667085]">{item.hint}</div>}
                 </div>
-                {!item.ready && <div className="mt-0.5 pl-5 text-xs text-[#667085]">{item.hint}</div>}
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
+                    item.ready ? 'bg-[#10b981]/15 text-[#6ee7b7]' : 'bg-[#232832] text-[#98a1b0]'
+                  }`}
+                >
+                  {item.ready ? 'configured' : 'missing'}
+                </span>
               </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
-                  item.ready ? 'bg-[#10b981]/15 text-[#6ee7b7]' : 'bg-[#232832] text-[#98a1b0]'
-                }`}
-              >
-                {item.ready ? 'configured' : 'missing'}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

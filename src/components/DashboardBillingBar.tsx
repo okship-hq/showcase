@@ -65,7 +65,7 @@ export function DashboardBillingBar() {
                 ent.hasAccess ? 'bg-[#10b981]/15 text-[#6ee7b7]' : 'bg-[#232832] text-[#98a1b0]'
               }`}
             >
-              {ent.hasAccess ? ent.status : 'free'}
+              {ent.hasAccess ? ent.status : 'starter'}
             </span>
           </div>
           {ent.currentPeriodEnd && (

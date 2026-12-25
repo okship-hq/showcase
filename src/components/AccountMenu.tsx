@@ -13,7 +13,11 @@ export function AccountMenu({ email, name }: { email: string; name?: string | nu
   const onSignOut = async () => {
     setBusy(true);
     try {
-      await fetch('/api/auth/sign-out', { method: 'POST' });
+      await fetch('/api/auth/sign-out', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({})
+      });
     } finally {
       router.push('/');
       router.refresh();
